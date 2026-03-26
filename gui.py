@@ -8,7 +8,6 @@ from datetime import datetime
 from typing import Optional, Set, List
 from tkinter import messagebox, filedialog, END
 from threading_helper import ThreadHelper
-from datetime import datetime
 import customtkinter as ctk
 
 from config import WINDOW_TITLE, APPEARANCE_MODE, COLOR_THEME, get_oauth_client_id, set_oauth_client_id
@@ -36,7 +35,6 @@ ctk.set_default_color_theme(COLOR_THEME)
 
 
 # gui.py - ADD THIS RIGHT AFTER IMPORTS
-
 class ButtonStateManager:
     """
     Centralized manager for all operation buttons.
@@ -166,13 +164,7 @@ class SalesforceExporterGUI(ctk.CTk):
     # ==================================
 
     def _setup_login_frame(self):
-        """
-        Two-tab login screen:
-          Tab 1 — Browser login (primary): org type, custom domain, Login via Browser + gear
-          Tab 2 — Username & password (legacy): warning, org type, custom domain,
-                  username, password, token, Log in via OAuth password flow
-        Both tabs share the same Consumer Key from the gear setup.
-        """
+
         login_frame = self.login_frame
         login_frame.grid_rowconfigure(0, weight=1)
         login_frame.grid_columnconfigure(0, weight=1)
@@ -213,9 +205,6 @@ class SalesforceExporterGUI(ctk.CTk):
         self._panel_browser = ctk.CTkFrame(card, fg_color="transparent")
         self._panel_browser.grid(row=1, column=0, sticky="nsew", padx=28, pady=(22, 20))
         self._panel_browser.grid_columnconfigure(0, weight=1)
-
-        # self._panel_legacy = ctk.CTkFrame(card, fg_color="transparent")
-        # Not gridded initially — _switch_login_tab handles it
 
         LABEL_FONT = ctk.CTkFont(size=13, weight="bold")
         HINT_FONT  = ctk.CTkFont(size=11)
@@ -352,10 +341,6 @@ class SalesforceExporterGUI(ctk.CTk):
 
 
     def _on_custom_domain_toggle(self):
-        """Legacy compatibility — called by old code paths. Now handled per-tab."""
-        pass
-
-    def _on_custom_domain_toggle(self):
         """Show / hide the custom-domain entry when the checkbox changes."""
         if self.custom_domain_var.get():
             self._cd_frame.grid(row=self._cd_slot, column=0, sticky="ew",
@@ -411,7 +396,6 @@ class SalesforceExporterGUI(ctk.CTk):
             domain = "test" if self.org_type_var.get() == "Sandbox" else "login"
 
         # Disable both buttons while waiting
-        # self.login_button.configure(state="disabled")
         self.oauth_button.configure(state="disabled", text="⏳  Waiting for browser login...")
         try:
             self.oauth_setup_btn.configure(state="disabled")
@@ -592,7 +576,6 @@ class SalesforceExporterGUI(ctk.CTk):
     def _on_oauth_login_success(self):
         """Called on the main thread after a successful OAuth browser login."""
         self.oauth_button.configure(state="normal", text="🌐  Login via Browser")
-        # self.login_button.configure(state="normal")
         try:
             self.oauth_setup_btn.configure(state="normal")
         except Exception:
@@ -833,7 +816,6 @@ class SalesforceExporterGUI(ctk.CTk):
         self.populate_selected_objects()
         
         # Reset login button
-        # self.login_button.configure(state="normal", text="Log in")
         
         # ✅ FIX 6: Initialize SOQL Runner (works even without objects)
         self.soql_runner = SOQLRunner(self.sf_client)
@@ -1750,8 +1732,6 @@ class SalesforceExporterGUI(ctk.CTk):
     def _finalize_report_exporter_window(self, parent_state):
         """
         Finalize report exporter window after initialization.
-        
-        ✅ Called with delay to ensure child window is fully initialized.
         """
         try:
             # Check if window still exists
@@ -1803,9 +1783,6 @@ class SalesforceExporterGUI(ctk.CTk):
                 # ✅ FIXED: Toplevel windows use withdraw(), not grid_forget()
                 self.report_exporter_frame.withdraw()
                 
-                # Alternative: destroy and recreate next time
-                # self.report_exporter_frame.destroy()
-                # self.report_exporter_frame = None
                 
             except Exception as e:
                 print(f"⚠️ Error hiding report exporter: {e}")
@@ -1967,12 +1944,6 @@ class SalesforceExporterGUI(ctk.CTk):
 
         # ✅ NEW: Re-enable all buttons
         self.button_manager.end_operation()
-
-        # ✅ REMOVE OLD CODE: Delete these lines if they exist:
-        # self.export_picklist_button.configure(state="normal", text="Export Picklist Data")
-        # self.export_metadata_button.configure(state="normal")
-        # self.download_files_button.configure(state="normal")
-        # self.salesforce_switch_button.configure(state="normal")
 
 
     def export_metadata_action(self):
@@ -2144,11 +2115,6 @@ class SalesforceExporterGUI(ctk.CTk):
             self.button_manager.end_operation()
             return
 
-        # ✅ REMOVE OLD CODE: Delete these lines if they exist:
-        # self.download_files_button.configure(state="disabled", text="Downloading... DO NOT CLOSE")
-        # self.export_picklist_button.configure(state="disabled")
-        # self.export_metadata_button.configure(state="disabled")
-        # self.run_soql_button.configure(state="disabled")
 
         self.update_status("Starting ContentDocument export and file downloads...")
         start_time = time.time()
@@ -2211,7 +2177,6 @@ class SalesforceExporterGUI(ctk.CTk):
         # ✅ NEW: Re-enable all buttons
         self.button_manager.end_operation()
 
-        # ✅ REMOVE OLD CODE: Delete button re-enable lines
 
     # ==================================
     # Utility Methods
@@ -2296,17 +2261,7 @@ class SalesforceExporterGUI(ctk.CTk):
                     print(f"⚠️ Error closing report exporter: {e}")
                     self.report_exporter_frame = None
             
-            # # ✅ NEW: Clear all login fields EXCEPT custom domain
-            # self.username_entry.delete(0, "end")
-            # self.password_entry.delete(0, "end")
-            # self.token_entry.delete(0, "end")
-            
-            # # ✅ Reset org type to Production (but keep custom domain checkbox state)
-            # self.org_type_var.set("Production")
-            
-            # Reset the login button state and text
-            # self.login_button.configure(state="normal", text="Log in")
-            
+
             try:
                 self.update_status("Logged out successfully. Please log in again.")
             except:
